@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>PocketBase SDK + Vite</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="p-4 bg-light">
+
+<div class="container">
+    <h1 class="mb-4 text-center">📄 Posts </h1>
+
+    <!-- زر إضافة منشور -->
+    <div class="mb-3 text-end">
+        <button class="btn btn-success" id="btnAdd">
+            <i class="bi bi-plus-circle"></i> إضافة منشور جديد
+        </button>
+    </div>
+
+    <!-- جدول المنشورات -->
+    <table class="table table-bordered table-hover bg-white shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>العنوان</th>
+                <th>المحتوى</th>
+                <th style="width: 150px;">إجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="postsTableBody">
+            <!-- الصفوف تُحقن هنا -->
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal لإضافة/تعديل المنشور -->
+<div class="modal fade" id="postModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" id="postForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="postModalLabel">إضافة منشور</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="postId">
+        <div class="mb-3">
+          <label for="title" class="form-label">العنوان</label>
+          <input type="text" class="form-control" id="title" required>
+        </div>
+        <div class="mb-3">
+          <label for="content" class="form-label">المحتوى</label>
+          <textarea class="form-control" id="content" rows="4" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save"></i> حفظ
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="./src/posts/posts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

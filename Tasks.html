@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PocketBase + HTMX CRUD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body class="p-4">
+
+<div class="container">
+    <h1 class="mb-4">📋 Tasks</h1>
+    <form id="task-form" class="d-flex mb-4"
+        hx-post="http://127.0.0.1:8090/api/collections/tasks/records"
+        hx-trigger="submit"
+        hx-swap="none">
+        <input type="text" name="title" class="form-control me-2" placeholder="New task..." required>
+        <button class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>
+        </button>
+    </form>
+    <div id="task-list"></div>
+</div>
+
+<!-- قالب عنصر مهمة -->
+<template id="task-template">
+    <div class="d-flex align-items-center justify-content-between border p-2 mb-2 rounded" data-id="">
+        <div>
+            <input type="checkbox" class="form-check-input me-2" name="done">
+            <span class="task-title"></span>
+        </div>
+        <button class="btn btn-danger btn-sm">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>
+</template>
+
+<script>
+// عند نجاح إضافة مهمة جديدة، أعد تحميل المهام
+document.getElementById('task-form').addEventListener('htmx:afterRequest', function() {
+    taskApp.reloadTasks();
+    this.reset(); // يمسح الفورم بعد الإضافة
+});
+
+class TaskApp {
+    constructor() {
+        this.apiUrl = 'http://127.0.0.1:8090/api/collections/tasks/records';
+        this.container = document.getElementById('task-list');
+        this.template = document.getElementById('task-template');
+        this.loadTasks();
+    }
+
+    async loadTasks() {
+        const res = await fetch(this.apiUrl);
+        const data = await res.json();
+        this.renderTasks(data.items || []);
+    }
+
+    renderTasks(tasks) {
+        this.container.innerHTML = '';
+        tasks.forEach(task => {
+            let clone = this.template.content.cloneNode(true);
+            let row = clone.querySelector('.d-flex');
+            row.setAttribute('data-id', task.id);
+            clone.querySelector('.task-title').textContent = task.title;
+            let checkbox = clone.querySelector("input[name='done']");
+            checkbox.checked = task.done;
+            checkbox.addEventListener('change', () => this.toggleDone(task.id, checkbox.checked));
+            clone.querySelector('.btn-danger').addEventListener('click', () => this.deleteTask(task.id));
+            this.container.appendChild(clone);
+        });
+    }
+
+    async toggleDone(id, done) {
+        await fetch(`${this.apiUrl}/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ done })
+        });
+        this.loadTasks();
+    }
+
+    async deleteTask(id) {
+        await fetch(`${this.apiUrl}/${id}`, { method: 'DELETE' });
+        this.loadTasks();
+    }
+
+    reloadTasks() {
+        setTimeout(() => this.loadTasks(), 100); // slight delay to ensure DB update
+    }
+}
+
+const taskApp = new TaskApp();
+</script>
+
+</body>
+</html>
